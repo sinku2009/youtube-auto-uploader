@@ -1,0 +1,20 @@
+{
+  "name": "youtube-auto-uploader",
+  "version": "1.0.0",
+  "description": "指定フォルダの動画を自動でYouTubeにアップロードするWindowsアプリ",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chokidar": "^4.0.3",
+    "electron-store": "^10.0.0",
+    "googleapis": "^148.0.0"
+  },
+  "devDependencies": {
+    "electron": "^35.1.2"
+  }
+}

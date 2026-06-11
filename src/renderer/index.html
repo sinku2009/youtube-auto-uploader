@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Auto Uploader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- サイドバー -->
+    <aside class="sidebar">
+      <div class="app-logo">
+        <!-- YouTube風のロゴ -->
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="20" height="16" rx="4" fill="#FF0033"/>
+          <path d="M10 9L16 12L10 15V9Z" fill="white"/>
+        </svg>
+        <h1>YT Uploader</h1>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" />
+            <rect x="14" y="3" width="7" height="5" />
+            <rect x="14" y="12" width="7" height="9" />
+            <rect x="3" y="16" width="7" height="5" />
+          </svg>
+          ダッシュボード
+        </div>
+        <div class="nav-item" data-tab="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          アップロード履歴
+        </div>
+        <div class="nav-item" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          設定
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="auth-status-mini" id="sidebar-auth-status">
+          <div class="auth-dot" id="sidebar-auth-dot"></div>
+          <span id="sidebar-auth-text">未接続</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ダッシュボードタブ -->
+      <div id="dashboard" class="tab-content active">
+        <h2>ダッシュボード</h2>
+        
+        <!-- 監視フォルダカード -->
+        <div class="card watch-folder-card">
+          <h3>監視フォルダ</h3>
+          <div class="folder-picker">
+            <span id="watch-folder-path">未設定</span>
+            <button id="btn-select-folder" class="btn btn-secondary">フォルダ選択</button>
+          </div>
+          <div class="watch-controls">
+            <span id="watch-status">停止中</span>
+            <button id="btn-toggle-watch" class="btn btn-primary" disabled>監視開始</button>
+          </div>
+        </div>
+
+        <!-- アップロード進捗カード -->
+        <div class="card upload-progress-card" id="upload-progress-card" style="display:none">
+          <h3>アップロード中</h3>
+          <div class="current-upload">
+            <span id="upload-title">動画タイトル</span>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+            </div>
+            <span id="upload-percent">0%</span>
+          </div>
+        </div>
+
+        <!-- アップロードキュー -->
+        <div class="card queue-card">
+          <h3>アップロードキュー</h3>
+          <div id="queue-list" class="queue-list">
+            <div class="empty-state">キューは空です</div>
+          </div>
+        </div>
+
+        <!-- 手動アップロードボタン -->
+        <button id="btn-manual-upload" class="btn btn-primary btn-large" style="width: 100%; justify-content: center;" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          動画ファイルを選択してアップロード
+        </button>
+      </div>
+
+      <!-- 履歴タブ -->
+      <div id="history" class="tab-content">
+        <h2>アップロード履歴</h2>
+        <div class="card" style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th style="width: 40%;">タイトル</th>
+                <th style="width: 25%;">日時</th>
+                <th style="width: 20%;">ステータス</th>
+                <th style="width: 15%;">リンク</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <!-- JavaScriptで動的生成 -->
+            </tbody>
+          </table>
+          <div id="history-empty" class="empty-state">まだ履歴がありません</div>
+        </div>
+      </div>
+
+      <!-- 設定タブ -->
+      <div id="settings" class="tab-content">
+        <h2>設定</h2>
+        
+        <!-- YouTube認証セクション -->
+        <div class="card">
+          <h3>YouTube API 認証設定</h3>
+          <div class="settings-section">
+            <div class="form-group">
+              <label class="form-label">OAuth クライアントID</label>
+              <input type="text" id="client-id" class="form-input" placeholder="Google Cloud Console で作成したデスクトップ用のクライアントID">
+            </div>
+            <div class="form-group">
+              <label class="form-label">OAuth クライアントシークレット</label>
+              <input type="password" id="client-secret" class="form-input" placeholder="Google Cloud Console で作成したクライアントシークレット">
+            </div>
+            <div class="auth-status" style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span>ステータス:</span>
+                <span id="settings-auth-status" class="status-badge">未接続</span>
+              </div>
+              <div>
+                <button id="btn-auth" class="btn btn-primary" disabled>接続</button>
+                <button id="btn-logout" class="btn btn-danger" style="display:none">接続解除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- デフォルト設定セクション -->
+        <div class="card">
+          <h3>デフォルトアップロード設定</h3>
+          <div class="settings-section">
+            <div class="form-group">
+              <label class="form-label">公開設定</label>
+              <select id="default-privacy" class="form-select">
+                <option value="private">非公開 (Private)</option>
+                <option value="unlisted">限定公開 (Unlisted)</option>
+                <option value="public">公開 (Public)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">説明文 (Description)</label>
+              <textarea id="default-description" class="form-input form-textarea" placeholder="アップロード時に自動で設定される説明文を入力してください。"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">タグ (Tags - カンマ区切り)</label>
+              <input type="text" id="default-tags" class="form-input" placeholder="例: ゲーム, 実況, マインクラフト">
+            </div>
+          </div>
+        </div>
+
+        <!-- ファイル処理セクション -->
+        <div class="card">
+          <h3>アップロード完了後のファイル処理</h3>
+          <div class="settings-section">
+            <div class="form-group">
+              <label class="form-label">処理方法</label>
+              <select id="after-upload" class="form-select">
+                <option value="keep">元の場所にそのまま残す</option>
+                <option value="move">別のフォルダに移動する</option>
+                <option value="delete">削除する (ゴミ箱には入りません)</option>
+              </select>
+            </div>
+            <div class="form-group" id="move-folder-group" style="display:none">
+              <label class="form-label">移動先フォルダ</label>
+              <div class="folder-picker">
+                <span id="move-folder-path">未設定</span>
+                <button id="btn-select-move-folder" class="btn btn-secondary">フォルダ選択</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- システム設定セクション -->
+        <div class="card">
+          <h3>システム設定</h3>
+          <div class="settings-section">
+            <div class="form-group form-row">
+              <label class="form-label">Windows起動時に自動起動する</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="auto-start">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-save-settings" class="btn btn-primary btn-large" style="width: 100%; justify-content: center; margin-top: 10px;">設定を保存</button>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
